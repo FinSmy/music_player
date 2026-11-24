@@ -29,6 +29,8 @@ enum AudioCodec {
     MP3,
     FLAC,
 }
+
+/* Private members */
 struct AudioFormat {
     codec: AudioCodec,
     sample_rate_hz: u32,

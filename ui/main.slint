@@ -1,0 +1,70 @@
+import { Button } from "std-widgets.slint";
+
+export component MainWindow inherits Window {
+    title: "Music Player";
+    width: 800px;
+    height: 480px;
+    background: #17191d;
+
+    in-out property <string> track-title: "Nothing playing";
+    in-out property <string> track-artist: "";
+    in-out property <string> playback-status: "Disconnected";
+
+    callback play-clicked();
+    callback pause-clicked();
+    callback previous-clicked();
+    callback next-clicked();
+
+    VerticalLayout {
+        padding: 28px;
+        spacing: 16px;
+
+        Text {
+            text: "MUSIC PLAYER";
+            color: #a5aab4;
+            font-size: 14px;
+        }
+
+        Rectangle {
+            background: #242830;
+            border-radius: 12px;
+            vertical-stretch: 1;
+
+            VerticalLayout {
+                alignment: center;
+                spacing: 12px;
+
+                Text {
+                    text: root.track-title;
+                    color: #ffffff;
+                    font-size: 28px;
+                    horizontal-alignment: center;
+                }
+
+                Text {
+                    text: root.track-artist;
+                    color: #b8bec9;
+                    font-size: 18px;
+                    horizontal-alignment: center;
+                }
+
+                Text {
+                    text: root.playback-status;
+                    color: #7dd3a7;
+                    font-size: 13px;
+                    horizontal-alignment: center;
+                }
+            }
+        }
+
+        HorizontalLayout {
+            alignment: center;
+            spacing: 12px;
+
+            Button { text: "Previous"; clicked => { root.previous-clicked(); } }
+            Button { text: "Play"; clicked => { root.play-clicked(); } }
+            Button { text: "Pause"; clicked => { root.pause-clicked(); } }
+            Button { text: "Next"; clicked => { root.next-clicked(); } }
+        }
+    }
+}

@@ -35,6 +35,7 @@ impl AppController {
 
     pub async fn run(self, mut command_rx: tokio::sync::mpsc::UnboundedReceiver<AppCommand>) {
         while let Some(command) = command_rx.recv().await {
+            tracing::debug!(?command, "Recieved application command");
             if matches!(command, AppCommand::Shutdown) {
                 break;
             }
@@ -49,10 +50,7 @@ impl AppController {
 
     async fn handle(&self, command: AppCommand) -> Result<(), ServiceError> {
         match command {
-            AppCommand::Play => {
-                info!("received a play command");
-                self.mopidy.play().await?
-            }
+            AppCommand::Play => self.mopidy.play().await?,
             AppCommand::Pause => self.mopidy.pause().await?,
             AppCommand::Stop => self.mopidy.stop().await?,
             AppCommand::Next => self.mopidy.next().await?,

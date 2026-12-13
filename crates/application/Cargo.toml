@@ -9,3 +9,4 @@ player-domain = { path = "../domain" }
 tokio.workspace = true
 async-trait.workspace = true
 thiserror.workspace = true
+tracing = "0.1"

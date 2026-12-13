@@ -1,5 +1,7 @@
 use player_application::{AppCommand, AppState};
+use slint::ComponentHandle;
 use tokio::sync::{mpsc, watch};
+use tracing::{error, info, warn};
 
 pub fn bind(
     ui: &crate::MainWindow,
@@ -32,11 +34,15 @@ pub fn bind(
         let mut state_rx = state_rx;
         while state_rx.changed().await.is_ok() {
             let state = state_rx.borrow_and_update().clone();
-            let title = state.playback.current_track
+            let title = state
+                .playback
+                .current_track
                 .as_ref()
                 .map(|track| track.title.clone())
                 .unwrap_or_else(|| "Nothing playing".to_owned());
-            let artist = state.playback.current_track
+            let artist = state
+                .playback
+                .current_track
                 .as_ref()
                 .map(|track| track.artists.join(", "))
                 .unwrap_or_default();

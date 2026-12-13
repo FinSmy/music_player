@@ -4,13 +4,10 @@ use futures_util::{SinkExt, StreamExt};
 use serde_json::{Value, json};
 use tokio::{
     net::TcpStream,
-    sync::{broadcast, mpsc, oneshot, Mutex},
+    sync::{Mutex, broadcast, mpsc, oneshot},
     time::timeout,
 };
-use tokio_tungstenite::{
-    MaybeTlsStream, WebSocketStream, connect_async,
-    tungstenite::Message,
-};
+use tokio_tungstenite::{MaybeTlsStream, WebSocketStream, connect_async, tungstenite::Message};
 use tracing::{debug, warn};
 use url::Url;
 
@@ -48,15 +45,20 @@ impl RpcClient {
     }
 
     pub async fn call(&self, method: &str, params: Value) -> Result<Value, String> {
-        let id = self.next_id.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let id = self
+            .next_id
+            .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         let (response_tx, response_rx) = oneshot::channel();
 
-        self.requests.send(Request {
-            id,
-            method: method.to_owned(),
-            params,
-            response: response_tx,
-        }).await.map_err(|_| "Mopidy connection task stopped".to_owned())?;
+        self.requests
+            .send(Request {
+                id,
+                method: method.to_owned(),
+                params,
+                response: response_tx,
+            })
+            .await
+            .map_err(|_| "Mopidy connection task stopped".to_owned())?;
 
         timeout(Duration::from_secs(10), response_rx)
             .await

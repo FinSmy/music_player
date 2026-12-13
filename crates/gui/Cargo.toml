@@ -13,6 +13,7 @@ slint.workspace = true
 player-domain = { path = "../domain" }
 player-application = { path = "../application" }
 tokio.workspace = true
+tracing = "0.1"
 
 [build-dependencies]
 slint-build = "1"

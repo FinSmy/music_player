@@ -2,6 +2,7 @@ use std::fs;
 
 use player_application::{AppCommand, AppController, AppState};
 use player_domain::ConnectionState;
+use player_gui::*;
 use player_gui::{MainWindow, bridge};
 use player_mopidy::MopidyClient;
 use serde::Deserialize;
@@ -41,8 +42,7 @@ fn load_config() -> Config {
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     tracing_subscriber::fmt()
         .with_env_filter(
-            tracing_subscriber::EnvFilter::try_from_default_env()
-                .unwrap_or_else(|_| "info".into()),
+            tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()),
         )
         .init();
 
@@ -82,9 +82,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 );
 
                 // Synchronise initial playback state before waiting for commands.
-                let initial_state = player_application::MopidyPort::get_playback_state(
-                    client.as_ref()
-                ).await;
+                let initial_state =
+                    player_application::MopidyPort::get_playback_state(client.as_ref()).await;
 
                 if let Ok(playback) = initial_state {
                     let mut state = state_tx.borrow().clone();
@@ -105,9 +104,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                                 match event {
                                     MopidyEvent::TrackPlaybackStarted(track) => {
                                         state.playback.current_track = track;
-                                        state.playback.status = player_domain::PlaybackStatus::Playing;
+                                        state.playback.status =
+                                            player_domain::PlaybackStatus::Playing;
                                         state.playback.position_ms = 0;
-                                        state.playback.duration_ms = state.playback
+                                        state.playback.duration_ms = state
+                                            .playback
                                             .current_track
                                             .as_ref()
                                             .and_then(|track| track.duration_ms);

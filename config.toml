@@ -1,0 +1,2 @@
+[mopidy]
+endpoint = "ws://127.0.0.1:6680/mopidy/ws"

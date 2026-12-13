@@ -1,5 +1,5 @@
-use serde::Deserialize;
 use player_domain::Track;
+use serde::Deserialize;
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct MopidyTrack {
@@ -33,7 +33,9 @@ pub struct MopidyTlTrack {
 
 impl From<MopidyTrack> for Track {
     fn from(value: MopidyTrack) -> Self {
-        let artwork_uri = value.album.as_ref()
+        let artwork_uri = value
+            .album
+            .as_ref()
             .and_then(|album| album.images.as_ref())
             .and_then(|images| images.first())
             .cloned();
@@ -41,7 +43,11 @@ impl From<MopidyTrack> for Track {
         Self {
             uri: value.uri,
             title: value.name,
-            artists: value.artists.into_iter().map(|artist| artist.name).collect(),
+            artists: value
+                .artists
+                .into_iter()
+                .map(|artist| artist.name)
+                .collect(),
             album: value.album.map(|album| album.name),
             artwork_uri,
             duration_ms: value.length,

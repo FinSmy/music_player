@@ -1,5 +1,5 @@
-use serde_json::Value;
 use player_domain::{PlaybackState, PlaybackStatus, Track};
+use serde_json::Value;
 
 use crate::models::MopidyTlTrack;
 
@@ -14,21 +14,24 @@ pub enum MopidyEvent {
 pub(crate) fn parse_notification(method: &str, params: Value) -> MopidyEvent {
     match method {
         "event:track_playback_started" => {
-            let track = params.get("tl_track")
+            let track = params
+                .get("tl_track")
                 .cloned()
                 .and_then(|value| serde_json::from_value::<MopidyTlTrack>(value).ok())
                 .map(|tl| tl.track.into());
             MopidyEvent::TrackPlaybackStarted(track)
         }
         "event:track_playback_ended" => {
-            let track = params.get("tl_track")
+            let track = params
+                .get("tl_track")
                 .cloned()
                 .and_then(|value| serde_json::from_value::<MopidyTlTrack>(value).ok())
                 .map(|tl| tl.track.into());
             MopidyEvent::TrackPlaybackEnded(track)
         }
         "event:playback_state_changed" => {
-            let state = params.get("new_state")
+            let state = params
+                .get("new_state")
                 .and_then(Value::as_str)
                 .unwrap_or("stopped");
             let status = match state {
@@ -38,14 +41,14 @@ pub(crate) fn parse_notification(method: &str, params: Value) -> MopidyEvent {
             };
             MopidyEvent::PlaybackStateChanged(status)
         }
-        _ => MopidyEvent::Other { method: method.to_owned(), params },
+        _ => MopidyEvent::Other {
+            method: method.to_owned(),
+            params,
+        },
     }
 }
 
-pub(crate) fn apply_event_to_playback(
-    current: &mut PlaybackState,
-    event: &MopidyEvent,
-) {
+pub(crate) fn apply_event_to_playback(current: &mut PlaybackState, event: &MopidyEvent) {
     match event {
         MopidyEvent::TrackPlaybackStarted(track) => {
             current.status = PlaybackStatus::Playing;

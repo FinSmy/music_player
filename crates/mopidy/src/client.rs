@@ -51,6 +51,35 @@ impl MopidyClient {
             .map(|_| ())
             .map_err(ServiceError::Remote)
     }
+
+    pub async fn play_uri(&self, uri: String) -> Result<(), ServiceError> {
+        let result = self
+            .rpc
+            .call(
+                "core.tracklist.add",
+                serde_json::json!({
+                    "uris": [uri]
+                }),
+            )
+            .await?;
+
+        let tracks: Vec<MopidyTlTrack> = serde_json::from_value(result)?;
+
+        let track = tracks
+            .first()
+            .ok_or_else(|| ServiceError::Other("Mopidy did not add the requested track".into()))?;
+
+        self.rpc
+            .call(
+                "core.playback.play",
+                serde_json::json!({
+                    "tlid": track.tlid
+                }),
+            )
+            .await?;
+
+        Ok(())
+    }
 }
 
 #[async_trait]
@@ -134,5 +163,9 @@ impl MopidyPort for MopidyClient {
             }
         }
         Ok(tracks)
+    }
+
+    async fn play_uri(&self, uri: String) -> Result<(), ServiceError> {
+        MopidyClient::play_uri(self, uri).await
     }
 }

@@ -1,5 +1,5 @@
+use crate::SearchResult;
 use player_application::{AppCommand, AppState};
-use slint::ComponentHandle;
 use slint::ComponentHandle;
 use slint::{ModelRc, VecModel};
 use tokio::sync::{mpsc, watch};

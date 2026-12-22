@@ -13,4 +13,5 @@ pub trait MopidyPort: Send + Sync {
     async fn seek(&self, position_ms: u64) -> Result<(), ServiceError>;
     async fn get_playback_state(&self) -> Result<PlaybackState, ServiceError>;
     async fn search(&self, query: String) -> Result<Vec<Track>, ServiceError>;
+    async fn play_uri(&self, uri: String) -> Result<(), ServiceError>;
 }

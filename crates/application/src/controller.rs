@@ -67,6 +67,10 @@ impl AppController {
                 // Library/search use case is added after the playback skeleton.
                 let results = self.mopidy.search(query).await?;
             }
+            AppCommand::PlayUri(uri) => {
+                // Library/search use case is added after the playback skeleton.
+                let results = self.mopidy.play_uri(uri).await?;
+            }
             AppCommand::SetGroupVolume { group_id, volume } => {
                 if let Some(snapcast) = &self.snapcast {
                     snapcast.set_group_volume(group_id, volume).await?;

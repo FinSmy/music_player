@@ -9,6 +9,7 @@ pub enum AppCommand {
     Previous,
     Seek(u64),
     Search(String),
+    PlayUri(String),
 
     SetGroupVolume { group_id: String, volume: u8 },
     SetClientVolume { client_id: String, volume: u8 },

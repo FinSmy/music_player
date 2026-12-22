@@ -1,4 +1,5 @@
 import { Button } from "std-widgets.slint";
+import { SearchDialog, SearchResult } from "components/search-dialog.slint";
 
 export component MainWindow inherits Window {
     title: "Music Player";
@@ -9,11 +10,15 @@ export component MainWindow inherits Window {
     in-out property <string> track-title: "Nothing playing";
     in-out property <string> track-artist: "";
     in-out property <string> playback-status: "Disconnected";
+    in-out property <bool> search-open: false;
+    in-out property <[SearchResult]> search-results: [];
 
     callback play-clicked();
     callback pause-clicked();
     callback previous-clicked();
     callback next-clicked();
+    callback search-requested(string);
+    callback track-selected(string);
 
     VerticalLayout {
         padding: 28px;
@@ -54,6 +59,13 @@ export component MainWindow inherits Window {
                     font-size: 13px;
                     horizontal-alignment: center;
                 }
+
+                Button {
+                    text: "Search";
+                    clicked => {
+                        root.search-open = true;
+                    }
+                }
             }
         }
 
@@ -61,10 +73,50 @@ export component MainWindow inherits Window {
             alignment: center;
             spacing: 12px;
 
-            Button { text: "Previous"; clicked => { root.previous-clicked(); } }
-            Button { text: "Play"; clicked => { root.play-clicked(); } }
-            Button { text: "Pause"; clicked => { root.pause-clicked(); } }
-            Button { text: "Next"; clicked => { root.next-clicked(); } }
+            Button {
+                text: "Previous";
+                clicked => { root.previous-clicked(); }
+            }
+
+            Button {
+                text: "Play";
+                clicked => { root.play-clicked(); }
+            }
+
+            Button {
+                text: "Pause";
+                clicked => { root.pause-clicked(); }
+            }
+
+            Button {
+                text: "Next";
+                clicked => { root.next-clicked(); }
+            }
+
+            Button {
+                text: "Search";
+                clicked => {
+                    root.search-open = true;
+                }
+            }
+        }
+    }
+
+    SearchDialog {
+        visible: root.search-open;
+        results: root.search-results;
+
+        close-requested => {
+            root.search-open = false;
+        }
+
+        search-requested(query) => {
+            root.search-requested(query);
+        }
+
+        track-selected(uri) => {
+            root.track-selected(uri);
+            root.search-open = false;
         }
     }
 }

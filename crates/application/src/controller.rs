@@ -35,7 +35,6 @@ impl AppController {
 
     pub async fn run(self, mut command_rx: tokio::sync::mpsc::UnboundedReceiver<AppCommand>) {
         while let Some(command) = command_rx.recv().await {
-            tracing::debug!(?command, "Recieved application command");
             if matches!(command, AppCommand::Shutdown) {
                 break;
             }
@@ -50,7 +49,10 @@ impl AppController {
 
     async fn handle(&self, command: AppCommand) -> Result<(), ServiceError> {
         match command {
-            AppCommand::Play => self.mopidy.play().await?,
+            AppCommand::Play => {
+                info!("received a play command");
+                self.mopidy.play().await?
+            }
             AppCommand::Pause => self.mopidy.pause().await?,
             AppCommand::Stop => self.mopidy.stop().await?,
             AppCommand::Next => self.mopidy.next().await?,
@@ -61,8 +63,9 @@ impl AppController {
                 self.update_state(|state| state.playback = playback.clone());
                 let _ = self.event_tx.send(AppEvent::PlaybackUpdated(playback));
             }
-            AppCommand::Search(_query) => {
+            AppCommand::Search(query) => {
                 // Library/search use case is added after the playback skeleton.
+                let results = self.mopidy.search(query).await?;
             }
             AppCommand::SetGroupVolume { group_id, volume } => {
                 if let Some(snapcast) = &self.snapcast {

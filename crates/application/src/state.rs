@@ -1,4 +1,4 @@
-use player_domain::{AudioGroup, ConnectionState, PlaybackState, ServiceStatus};
+use player_domain::{AudioGroup, ConnectionState, PlaybackState, ServiceStatus, Track};
 
 #[derive(Debug, Clone, Default)]
 pub struct AppState {
@@ -9,4 +9,5 @@ pub struct AppState {
     pub mopidy_service: ServiceStatus,
     pub snapserver_service: ServiceStatus,
     pub last_error: Option<String>,
+    pub search_results: Vec<Track>,
 }

@@ -1,0 +1,98 @@
+import {
+    VerticalBox,
+    HorizontalBox,
+    Button,
+    LineEdit,
+    ListView,
+} from "std-widgets.slint";
+
+// TODO: Shouldn't exist in here
+export struct SearchResult {
+    title: string,
+    artist: string,
+    album: string,
+    uri: string,
+}
+
+export component SearchDialog inherits Rectangle {
+    in-out property <bool> search-open: false;
+    in-out property <string> query: "";
+    in-out property <[SearchResult]> results: [];
+
+    callback search-requested(string);
+    callback track-selected(string);
+    callback close-requested();
+
+    visible: root.visible;
+    background: #00000099;
+
+    Rectangle {
+        width: 600px;
+        height: 400px;
+        background: #242424;
+        border-radius: 12px;
+        border-width: 1px;
+        border-color: #555555;
+
+        VerticalBox {
+            padding: 20px;
+            spacing: 12px;
+
+            HorizontalBox {
+                Text {
+                    text: "Search music";
+                    font-size: 22px;
+                }
+
+                Button {
+                    text: "Close";
+                    clicked => {
+                        root.close-requested();
+                    }
+                }
+            }
+
+            HorizontalBox {
+                LineEdit {
+                    text <=> root.query;
+                    placeholder-text: "Search tracks...";
+                }
+
+                Button {
+                    text: "Search";
+                    clicked => {
+                        root.search-requested(root.query);
+                    }
+                }
+            }
+
+            ListView {
+                for result in root.results: Rectangle {
+                    height: 60px;
+                    background: #303030;
+
+                    HorizontalBox {
+                        padding: 8px;
+
+                        VerticalBox {
+                            Text {
+                                text: result.title;
+                            }
+
+                            Text {
+                                text: result.artist + " — " + result.album;
+                                color: #aaaaaa;
+                            }
+                        }
+
+                        TouchArea {
+                            clicked => {
+                                root.track-selected(result.uri);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -64,11 +64,13 @@ impl AppController {
                 let _ = self.event_tx.send(AppEvent::PlaybackUpdated(playback));
             }
             AppCommand::Search(query) => {
-                // Library/search use case is added after the playback skeleton.
+                info!("Searching for: {}", query);
                 let results = self.mopidy.search(query).await?;
+                self.update_state(|state| {
+                    state.search_results = results.clone();
+                });
             }
             AppCommand::PlayUri(uri) => {
-                // Library/search use case is added after the playback skeleton.
                 let results = self.mopidy.play_uri(uri).await?;
             }
             AppCommand::SetGroupVolume { group_id, volume } => {

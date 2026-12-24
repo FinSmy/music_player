@@ -1,0 +1,62 @@
+name: Build and release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Raspberry Pi ARM64
+    runs-on: ubuntu-22.04-arm
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential \
+            pkg-config \
+            libfontconfig1-dev \
+            libxkbcommon-dev \
+            libxkbcommon-x11-dev \
+            libwayland-dev \
+            libx11-dev \
+            libx11-xcb-dev \
+            libxcb1-dev \
+            libxcb-render0-dev \
+            libxcb-shape0-dev \
+            libxcb-xfixes0-dev
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build
+        run: |
+          cargo build \
+            --locked \
+            --release \
+            -p player-app
+
+      - name: Package
+        run: |
+          mkdir -p dist/music-player
+
+          cp target/release/player-app dist/music-player/
+          cp config.example.toml dist/music-player/
+
+          tar -czf music-player-linux-aarch64.tar.gz \
+            -C dist music-player
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: music-player-linux-aarch64.tar.gz
+          generate_release_notes: true

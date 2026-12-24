@@ -14,4 +14,7 @@ pub enum ServiceError {
 
     #[error("internal error: {0}")]
     Internal(String),
+
+    #[error("Operation failed: {0}")]
+    OperationFailed(String),
 }

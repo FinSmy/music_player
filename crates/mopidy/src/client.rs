@@ -61,13 +61,15 @@ impl MopidyClient {
                     "uris": [uri]
                 }),
             )
-            .await?;
+            .await
+            .map_err(ServiceError::OperationFailed)?;
 
-        let tracks: Vec<MopidyTlTrack> = serde_json::from_value(result)?;
+        let tracks: Vec<MopidyTlTrack> = serde_json::from_value(result)
+            .map_err(|e| ServiceError::OperationFailed(e.to_string()))?;
 
-        let track = tracks
-            .first()
-            .ok_or_else(|| ServiceError::Other("Mopidy did not add the requested track".into()))?;
+        let track = tracks.first().ok_or_else(|| {
+            ServiceError::OperationFailed("Mopidy did not add the requested track".to_string())
+        })?;
 
         self.rpc
             .call(
@@ -76,7 +78,8 @@ impl MopidyClient {
                     "tlid": track.tlid
                 }),
             )
-            .await?;
+            .await
+            .map_err(ServiceError::OperationFailed)?;
 
         Ok(())
     }

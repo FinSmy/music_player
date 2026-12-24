@@ -66,17 +66,18 @@ pub fn bind(
                 .unwrap_or_default();
             let status = format!("{:?}", state.playback.status);
 
-            let handle = ui_handle.clone();
+            let playback_handle = ui_handle.clone();
             let _ = slint::invoke_from_event_loop(move || {
-                if let Some(ui) = handle.upgrade() {
+                if let Some(ui) = playback_handle.upgrade() {
                     ui.set_track_title(title.into());
                     ui.set_track_artist(artist.into());
                     ui.set_playback_status(status.into());
                 }
             });
 
+            let search_handle = ui_handle.clone();
             let _ = slint::invoke_from_event_loop(move || {
-                if let Some(ui) = handle.upgrade() {
+                if let Some(ui) = search_handle.upgrade() {
                     let results = VecModel::from(
                         state
                             .search_results
@@ -87,7 +88,7 @@ pub fn bind(
                                 album: track.album.clone().unwrap_or_default().into(),
                                 uri: track.uri.clone().into(),
                             })
-                            .collect(),
+                            .collect::<Vec<_>>(),
                     );
 
                     ui.set_search_results(ModelRc::new(results));

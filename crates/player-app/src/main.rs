@@ -152,6 +152,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Ask the application to refresh after its connection task has had time to start.
     let _ = command_tx.send(AppCommand::RefreshPlayback);
 
+    // Fullscreen the application window
+    ui.window().set_fullscreen(true);
+
     ui.run()?;
 
     let _ = command_tx.send(AppCommand::Shutdown);

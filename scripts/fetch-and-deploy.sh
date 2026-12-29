@@ -46,7 +46,7 @@ echo "Deploying to Raspberry Pi"
 scp "$BUILD_DIR/music-player-engineering.tar.gz" \
   "$PI_HOST:/tmp/"
 
-ssh "$PI_HOST" '
+ssh -t "$PI_HOST" '
     sudo systemctl stop music-player
     sudo tar -xzf /tmp/music-player-engineering.tar.gz \
         -C /opt/music-player

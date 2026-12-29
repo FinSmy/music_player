@@ -1,0 +1,4 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "music_player_footprints") (type "KiCad") (uri "${KIPRJMOD}/music_player_footprints.pretty") (options "") (descr ""))
+)

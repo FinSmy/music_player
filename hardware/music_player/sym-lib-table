@@ -1,0 +1,4 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "music_player_lib") (type "KiCad") (uri "${KIPRJMOD}/music_player_lib.kicad_sym") (options "") (descr ""))
+)

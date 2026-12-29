@@ -8,6 +8,7 @@ use tokio::{
     time::timeout,
 };
 use tokio_tungstenite::{MaybeTlsStream, WebSocketStream, connect_async, tungstenite::Message};
+use tracing::info;
 use tracing::{debug, warn};
 use url::Url;
 
@@ -113,6 +114,7 @@ async fn connection_task(
                                     }
                                 } else if let Some(method) = value.get("method").and_then(Value::as_str) {
                                     let params = value.get("params").cloned().unwrap_or(Value::Null);
+                                    info!("Received mopidy event notification");
                                     let event = parse_notification(method, params);
                                     let _ = events.send(event);
                                 }
